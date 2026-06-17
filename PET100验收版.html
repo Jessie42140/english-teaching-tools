@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PET100词挑战 · 20题验收测试</title>
+<style>
+  :root {
+    --primary: #2D5A4A;
+    --primary-dark: #1F3D32;
+    --accent: #E07A5F;
+    --accent-light: #F4C2B0;
+    --bg: #F5F1EB;
+    --card: #FFFFFF;
+    --text: #2C3E33;
+    --text-light: #6B7B70;
+    --border: #D4CFC7;
+    --success: #4A7C59;
+    --error: #C44D4D;
+    --warning: #B8860B;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 20px; }
+  .hidden { display: none !important; }
+
+  /* 首页 */
+  .home-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 40px 28px;
+    margin-top: 40px;
+    box-shadow: 0 4px 20px rgba(45,90,74,0.08);
+    text-align: center;
+  }
+  .home-card h1 {
+    font-size: 26px;
+    color: var(--primary);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .home-card .subtitle {
+    color: var(--text-light);
+    font-size: 15px;
+    margin-bottom: 32px;
+  }
+  .badge-group {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--text-light);
+  }
+  .rule-list {
+    text-align: left;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+  }
+  .rule-list li {
+    list-style: none;
+    font-size: 14px;
+    color: var(--text);
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .rule-list li:last-child { border-bottom: none; }
+  .rule-list .icon { font-size: 18px; flex-shrink: 0; }
+
+  .btn {
+    display: inline-block;
+    width: 100%;
+    padding: 16px 24px;
+    border-radius: 12px;
+    border: none;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 4px 12px rgba(45,90,74,0.25);
+  }
+  .btn-primary:active { transform: scale(0.98); background: var(--primary-dark); }
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    margin-top: 12px;
+  }
+  .btn-accent {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 4px 12px rgba(224,122,95,0.25);
+  }
+  .btn-small {
+    width: auto;
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+
+  /* 考试页 */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    background: rgba(245,241,235,0.95);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .top-bar-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  .timer {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .timer.warning { color: var(--accent); }
+  .timer.danger { color: var(--error); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .round-tag {
+    font-size: 13px;
+    background: var(--primary);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .progress-text { font-size: 13px; color: var(--text-light); margin-top: 4px; text-align: center; }
+
+  .quiz-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 24px;
+    margin-top: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  .question-block { margin-bottom: 28px; }
+  .question-block:last-child { margin-bottom: 0; }
+  .q-number {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 700;
+    margin-right: 8px;
+  }
+  .q-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .q-context {
+    background: #F8F6F2;
+    border-left: 3px solid var(--accent);
+    padding: 14px 16px;
+    margin: 12px 0 16px;
+    border-radius: 0 10px 10px 0;
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .q-context small {
+    display: block;
+    margin-top: 8px;
+    color: var(--text-light);
+    font-size: 12px;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .option:hover { border-color: var(--primary); background: #EEF1EE; }
+  .option.selected {
+    border-color: var(--primary);
+    background: #E8F0EC;
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+  .option-letter {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .option.selected .option-letter { background: var(--primary); color: white; }
+
+  .nav-btns {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .nav-btns .btn { width: auto; flex: 1; }
+
+  /* 结果页 */
+  .result-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 32px 24px;
+    margin-top: 24px;
+    box-shadow: 0 4px 20px rgba(45,90,74,0.08);
+    text-align: center;
+  }
+  .score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: conic-gradient(var(--primary) calc(var(--pct) * 1%), var(--border) 0);
+    position: relative;
+  }
+  .score-circle::before {
+    content: "";
+    position: absolute;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: var(--card);
+  }
+  .score-inner {
+    position: relative;
+    z-index: 2;
+  }
+  .score-num { font-size: 36px; font-weight: 800; color: var(--primary); line-height: 1; }
+  .score-total { font-size: 14px; color: var(--text-light); }
+  .level-badge {
+    display: inline-block;
+    padding: 8px 24px;
+    border-radius: 24px;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .level-excellent { background: #E8F5E9; color: var(--success); }
+  .level-good { background: #FFF3E0; color: var(--warning); }
+  .level-pass { background: #FFF8E1; color: #B8860B; }
+  .level-weak { background: #FFEBEE; color: var(--error); }
+
+  .analysis-box {
+    text-align: left;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 24px 0;
+  }
+  .analysis-box h3 {
+    font-size: 16px;
+    color: var(--primary);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .round-stat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .round-label { width: 80px; color: var(--text-light); flex-shrink: 0; }
+  .round-bar { flex: 1; height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+  .round-fill { height: 100%; border-radius: 5px; transition: width 0.6s ease; }
+  .round-fill.good { background: var(--success); }
+  .round-fill.mid { background: var(--warning); }
+  .round-fill.bad { background: var(--error); }
+  .round-count { width: 50px; text-align: right; font-weight: 600; color: var(--text); }
+
+  .weakness-list {
+    margin-top: 12px;
+    padding-left: 0;
+    list-style: none;
+  }
+  .weakness-list li {
+    padding: 8px 0;
+    font-size: 14px;
+    color: var(--text);
+    border-bottom: 1px dashed var(--border);
+    display: flex;
+    gap: 8px;
+  }
+  .weakness-list li::before {
+    content: "⚠️";
+    flex-shrink: 0;
+  }
+
+  .result-quote {
+    font-size: 15px;
+    color: var(--text-light);
+    font-style: italic;
+    margin: 20px 0;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* 逐题解析 */
+  .detail-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    padding: 14px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 16px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  .detail-toggle::after {
+    content: "▼";
+    font-size: 12px;
+    transition: transform 0.2s;
+  }
+  .detail-toggle.open::after { transform: rotate(180deg); }
+  .detail-panel {
+    display: none;
+    text-align: left;
+    margin-top: 12px;
+  }
+  .detail-panel.open { display: block; }
+  .detail-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .detail-item.correct { border-left: 4px solid var(--success); }
+  .detail-item.wrong { border-left: 4px solid var(--error); }
+  .detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .detail-tag {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .tag-correct { background: #E8F5E9; color: var(--success); }
+  .tag-wrong { background: #FFEBEE; color: var(--error); }
+  .detail-answer {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+  }
+  .detail-analysis {
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 8px;
+  }
+
+  .footer-note {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 24px;
+    text-align: center;
+  }
+
+  /* 动画 */
+  .fade-in { animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 480px) {
+    .container { padding: 16px; }
+    .home-card { padding: 28px 20px; margin-top: 20px; }
+    .home-card h1 { font-size: 22px; }
+    .quiz-card { padding: 20px; }
+    .nav-btns { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- 首页 -->
+  <div id="page-home" class="fade-in">
+    <div class="home-card">
+      <h1>PET100词挑战</h1>
+      <p class="subtitle">20道真题姐妹题 · 10分钟限时 · 自动诊断</p>
+      <div class="badge-group">
+        <span class="badge">⏱️ 10分钟</span>
+        <span class="badge">📝 20题</span>
+        <span class="badge">4轮递进</span>
+      </div>
+      <ul class="rule-list">
+        <li><span class="icon">🔴</span> Round 1：词义速辨 —— 眼熟，但说得清吗？</li>
+        <li><span class="icon">🟡</span> Round 2：词组搭配 —— 认识apply，但apply什么？</li>
+        <li><span class="icon">🟢</span> Round 3：同义替换 —— PET阅读的核心逻辑</li>
+        <li><span class="icon">🟣</span> Round 4：语境阅读 —— PET Part 1风格真题姐妹题</li>
+        <li><span class="icon">⚠️</span> 不要查字典，凭第一反应作答最准</li>
+      </ul>
+      <button class="btn btn-primary" onclick="startQuiz()">开始挑战</button>
+      <a href="https://api.jessieteach.cn/pet100/" class="btn btn-outline">还没背单词？先去单词通</a>
+    </div>
+    <p class="footer-note">Jessie出品 · 纯前端页面 · 不占服务器</p>
+  </div>
+
+  <!-- 考试页 -->
+  <div id="page-quiz" class="hidden">
+    <div class="top-bar">
+      <div class="top-bar-inner">
+        <span class="round-tag" id="round-display">Round 1</span>
+        <span class="timer" id="timer">10:00</span>
+      </div>
+      <div class="progress-text" id="progress-text">第 0 / 20 题</div>
+    </div>
+
+    <div class="quiz-card" id="quiz-card">
+      <!-- 题目动态插入 -->
+    </div>
+
+    <div class="nav-btns" id="nav-btns">
+      <button class="btn btn-outline" id="btn-prev" onclick="prevRound()" style="display:none">上一轮</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextRound()">进入 Round 2</button>
+    </div>
+  </div>
+
+  <!-- 结果页 -->
+  <div id="page-result" class="hidden">
+    <div class="result-card fade-in">
+      <div class="score-circle" id="score-circle" style="--pct:0">
+        <div class="score-inner">
+          <div class="score-num" id="score-num">0</div>
+          <div class="score-total">/ 20</div>
+        </div>
+      </div>
+      <div class="level-badge" id="level-badge">-</div>
+      <h2 id="level-title" style="font-size:20px; color:var(--primary); margin-bottom:8px;">-</h2>
+      <p id="level-desc" style="font-size:14px; color:var(--text-light); margin-bottom:20px;">-</p>
+
+      <div class="analysis-box">
+        <h3>📊 各轮正确率</h3>
+        <div id="round-stats"></div>
+
+        <h3 style="margin-top:20px">🎯 薄弱主题诊断</h3>
+        <ul class="weakness-list" id="weakness-list"></ul>
+      </div>
+
+      <div class="result-quote" id="result-quote">
+        PET备考最忌讳"直接刷题"。先知道自己的词汇深度在哪，再决定下一步。
+      </div>
+
+      <!-- 逐题解析 -->
+      <div class="detail-toggle" onclick="toggleDetail()" id="detail-toggle">
+        <span>🔍 逐题核对（展开查看每题对错）</span>
+      </div>
+      <div class="detail-panel" id="detail-panel"></div>
+
+      <a href="https://api.jessieteach.cn/pet100/" class="btn btn-primary" style="margin-top:20px">返回单词通继续搭桥</a>
+      <button class="btn btn-outline" onclick="location.reload()">重新测试</button>
+    </div>
+    <p class="footer-note">代码会崩，肌肉会酸，但中年少女不能崩 —— Jessie</p>
+  </div>
+
+</div>
+
+<script>
+// ================= 题目数据 =================
+const questions = [
+  // Round 1: 词义速辨 (5题)
+  {
+    round: 1, roundName: "词义速辨",
+    q: "treatment 在PET真题阅读里，通常是什么意思？",
+    options: ["对待", "治疗", "处理", "待遇"],
+    correct: 1,
+    analysis: "KET里treatment常是'对待'，PET真题90%考'治疗'。"
+  },
+  {
+    round: 1, roundName: "词义速辨",
+    q: "appointment 在PET里通常指？",
+    options: ["约会", "预约", "任命", "约定地点"],
+    correct: 1,
+    analysis: "KET像'约会'，PET里基本是'预约（医生/会议）'。"
+  },
+  {
+    round: 1, roundName: "词义速辨",
+    q: "qualification 的意思是？",
+    options: ["质量", "资格", "数量", "问卷"],
+    correct: 1,
+    analysis: "quality/qualification/quantity/questionnaire —— q开头'四胞胎'，PET最爱考。"
+  },
+  {
+    round: 1, roundName: "词义速辨",
+    q: "accommodation 在PET旅行/日常话题里指？",
+    options: ["适应", "便利", "住宿", "交通"],
+    correct: 2,
+    analysis: "动词accommodate是'适应'，名词accommodation在PET里几乎只考'住宿'。"
+  },
+  {
+    round: 1, roundName: "词义速辨",
+    q: "ambitious 的意思是？",
+    options: ["焦虑的", "恼怒的", "惊人的", "有雄心的"],
+    correct: 3,
+    analysis: "anxious/annoyed/amazing/ambitious —— a开头情绪词大混战。"
+  },
+
+  // Round 2: 词组搭配 (5题)
+  {
+    round: 2, roundName: "词组搭配",
+    q: "apply ______ a job",
+    options: ["for", "to", "with", "at"],
+    correct: 0,
+    analysis: "apply for（申请职位）vs apply to（申请学校/机构）。PET经典陷阱。"
+  },
+  {
+    round: 2, roundName: "词组搭配",
+    q: "free ______ charge",
+    options: ["of", "for", "with", "to"],
+    correct: 0,
+    analysis: "固定搭配 free of charge（免费）。"
+  },
+  {
+    round: 2, roundName: "词组搭配",
+    q: "attend ______ a course",
+    options: ["on", "in", "at", "to"],
+    correct: 0,
+    analysis: "英式用法 attend on / enrol on a course。PET阅读里经常混着出现。"
+  },
+  {
+    round: 2, roundName: "词组搭配",
+    q: "protect the ______",
+    options: ["environment", "animal", "plant", "water"],
+    correct: 0,
+    analysis: "environment是'环境'总称，PET真题高频搭配。"
+  },
+  {
+    round: 2, roundName: "词组搭配",
+    q: "in a good ______",
+    options: ["mood", "day", "time", "way"],
+    correct: 0,
+    analysis: "in a good mood 是固定搭配。语法上B/C/D都说得通，但PET考固定搭配。"
+  },
+
+  // Round 3: 同义替换 (5题)
+  {
+    round: 3, roundName: "同义替换",
+    q: "attend = ?",
+    options: ["leave", "avoid", "go to", "miss"],
+    correct: 2,
+    analysis: "leave/avoid/miss都是'不去'，和attend相反。PET干扰项常放反义词。"
+  },
+  {
+    round: 3, roundName: "同义替换",
+    q: "revise = ?",
+    options: ["forget", "ignore", "review", "skip"],
+    correct: 2,
+    analysis: "forget/ignore/skip都是'不复习'。PET考'转述'不是'同义'。"
+  },
+  {
+    round: 3, roundName: "同义替换",
+    q: "grateful = ?",
+    options: ["angry", "thankful", "sad", "worried"],
+    correct: 1,
+    analysis: "angry/sad/worried都是负面情绪，和grateful相反。PET爱放情绪反义词。"
+  },
+  {
+    round: 3, roundName: "同义替换",
+    q: "destination = ?",
+    options: ["start", "origin", "goal", "departure"],
+    correct: 2,
+    analysis: "start/origin/departure都是'起点'，和destination（终点）相反。"
+  },
+  {
+    round: 3, roundName: "同义替换",
+    q: "prescription = ?",
+    options: ["disease", "symptom", "medicine", "treatment"],
+    correct: 2,
+    analysis: "disease/symptom/treatment都是医疗相关但词义不同。PET爱考同一话题下的词义辨析。"
+  },
+
+  // Round 4: 语境阅读 (5题) —— PET Part 1风格真题姐妹题
+  {
+    round: 4, roundName: "语境阅读",
+    q: "What does Dr. Chen want the patients to do?",
+    context: `From: Dr. Chen
+To: All patients
+Please bring your prescription to the pharmacy before Friday. Your treatment will continue for two weeks.`,
+    options: [
+      "Patients should collect their medicine from the pharmacy before the end of this week.",
+      "Patients must visit Dr. Chen again on Friday to discuss their treatment.",
+      "Patients need to stop taking their medicine after two weeks of treatment."
+    ],
+    correct: 0,
+    analysis: "Friday是取药截止，不是复诊时间（偷换动作）；treatment will continue是继续，不是停止（反向表述）。"
+  },
+  {
+    round: 4, roundName: "语境阅读",
+    q: "What is the purpose of this text?",
+    context: `Wanted: Full-time office assistant
+We need someone with the right qualifications to apply for this position. The salary is attractive and the working environment is excellent.`,
+    options: [
+      "A school is offering a training course for people who want new qualifications.",
+      "A company wants to employ someone who has suitable experience and skills.",
+      "A hotel is providing accommodation for staff who work in different positions."
+    ],
+    correct: 1,
+    analysis: "qualifications像课程要求，但position/salary指向工作（偷换场景）；accommodation是干扰词（关键词滥用）。"
+  },
+  {
+    round: 4, roundName: "语境阅读",
+    q: "Why is Lucy sending this message?",
+    context: `To: Mum
+From: Lucy
+The 4 p.m. bus is delayed and won't arrive for another hour. If I can't get a lift, I'll walk home. I'll text you when I leave.`,
+    options: [
+      "Lucy is explaining that she missed the bus and needs her mother to collect her.",
+      "Lucy is telling her mother how she plans to get home this afternoon.",
+      "Lucy is asking if her mother can give her a lift because the bus is not running."
+    ],
+    correct: 1,
+    analysis: "delayed≠missed，且Lucy没有要求妈妈来接（偷换动作+无中生有）；'if I can't get a lift'是陈述计划，不是直接请求（偷换语气）。"
+  },
+  {
+    round: 4, roundName: "语境阅读",
+    q: "Why does the text suggest booking early?",
+    context: `The travel agent suggested we book our accommodation early because the destination is very popular in summer. We also need to check if the facilities include free broadband.`,
+    options: [
+      "The place is likely to be very busy during the summer season.",
+      "The facilities at the hotel are not modern enough for most visitors.",
+      "The travel agent is too busy with other customers to help later."
+    ],
+    correct: 0,
+    analysis: "popular in summer = busy/crowded；facilities include free broadband是优点，不是不好（完全反向）；文中没提agent忙（无中生有）。"
+  },
+  {
+    round: 4, roundName: "语境阅读",
+    q: "What does the notice say?",
+    context: `JAZZ ON A SUMMER EVENING
+NO TICKETS LEFT FOR SUNDAY
+Tickets for Friday and Saturday are still available at the box office.`,
+    options: [
+      "All tickets for Sunday's concert have already been sold to customers.",
+      "People must buy tickets for Sunday in advance from the box office.",
+      "A ticket is not necessary for Sunday evening if you arrive early."
+    ],
+    correct: 0,
+    analysis: "NO TICKETS LEFT = 已售罄，不是'提前预订'（反向表述）；文中没提'early arrival'免门票（无中生有）。"
+  }
+];
+
+// ================= 状态 =================
+let currentRound = 1;
+let answers = new Array(20).fill(null);
+let timeLeft = 600; // 10分钟
+let timerInterval = null;
+
+// ================= 首页 =================
+function startQuiz() {
+  document.getElementById('page-home').classList.add('hidden');
+  document.getElementById('page-quiz').classList.remove('hidden');
+  renderRound();
+  startTimer();
+}
+
+// ================= 计时器 =================
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+    const s = (timeLeft % 60).toString().padStart(2, '0');
+    const el = document.getElementById('timer');
+    el.textContent = `${m}:${s}`;
+    el.classList.remove('warning', 'danger');
+    if (timeLeft <= 60) el.classList.add('danger');
+    else if (timeLeft <= 180) el.classList.add('warning');
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitQuiz(); }
+  }, 1000);
+}
+
+// ================= 渲染题目 =================
+function renderRound() {
+  const roundQuestions = questions.filter(q => q.round === currentRound);
+  const container = document.getElementById('quiz-card');
+
+  const roundNames = ["", "词义速辨", "词组搭配", "同义替换", "语境阅读"];
+  const roundEmojis = ["", "🔴", "🟡", "🟢", "🟣"];
+  document.getElementById('round-display').textContent = `${roundEmojis[currentRound]} Round ${currentRound} · ${roundNames[currentRound]}`;
+
+  // 更新进度
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('progress-text').textContent = `已答 ${answered} / 20 题 · Round ${currentRound}/4`;
+
+  let html = '';
+  roundQuestions.forEach((q, idx) => {
+    const globalIdx = questions.indexOf(q);
+    const selected = answers[globalIdx];
+    html += `<div class="question-block">`;
+    if (q.context) {
+      html += `<div class="q-context">${q.context.replace(/\n/g, '<br>')}<small>📌 PET Part 1风格真题姐妹题（仿真题）</small></div>`;
+    }
+    html += `<div class="q-text"><span class="q-number">${globalIdx + 1}</span>${q.q}</div>`;
+    html += `<div class="options">`;
+    q.options.forEach((opt, i) => {
+      const cls = selected === i ? 'selected' : '';
+      html += `<div class="option ${cls}" onclick="selectOption(${globalIdx}, ${i})"><span class="option-letter">${String.fromCharCode(65+i)}</span><span>${opt}</span></div>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
+
+  // 按钮控制
+  document.getElementById('btn-prev').style.display = currentRound > 1 ? 'block' : 'none';
+  const btnNext = document.getElementById('btn-next');
+  if (currentRound === 4) {
+    btnNext.textContent = '提交评分';
+    btnNext.className = 'btn btn-accent';
+    btnNext.onclick = submitQuiz;
+  } else {
+    btnNext.textContent = `进入 Round ${currentRound + 1}`;
+    btnNext.className = 'btn btn-primary';
+    btnNext.onclick = nextRound;
+  }
+}
+
+function selectOption(qIdx, optIdx) {
+  answers[qIdx] = optIdx;
+  renderRound();
+}
+
+function nextRound() {
+  if (currentRound < 4) {
+    currentRound++;
+    renderRound();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function prevRound() {
+  if (currentRound > 1) {
+    currentRound--;
+    renderRound();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+// ================= 提交评分 =================
+function submitQuiz() {
+  clearInterval(timerInterval);
+
+  let score = 0;
+  const roundCorrect = [0, 0, 0, 0, 0, 0]; // index 0-5, 使用1-4
+
+  questions.forEach((q, i) => {
+    if (answers[i] !== null && answers[i] === q.correct) {
+      score++;
+      roundCorrect[q.round]++;
+    }
+  });
+
+  // 等级判定
+  let level, levelClass, title, desc;
+  if (score >= 18) {
+    level = "优秀"; levelClass = "level-excellent"; title = "🏆 词汇深度够格";
+    desc = "可以开始刷PET真题了。你的100组词底子很稳。";
+  } else if (score >= 14) {
+    level = "良好"; levelClass = "level-good"; title = "👍 基础过关，有盲区";
+    desc = "词组或语境有薄弱点，建议用单词通再过一轮。";
+  } else if (score >= 10) {
+    level = "过关"; levelClass = "level-pass"; title = "⚠️ 刚好踩线";
+    desc = "KET到PET的过渡还没完成，先用单词通搭桥。";
+  } else {
+    level = "待提升"; levelClass = "level-weak"; title = "💪 词汇深度差距较大";
+    desc = "建议系统过一遍100组词，再回来重测。";
+  }
+
+  // 薄弱主题
+  const weaknesses = [];
+  if (roundCorrect[1] < 4) weaknesses.push("Round 1（词义速辨）：很多词你'认识但意思不对'——词义精确度弱。");
+  if (roundCorrect[2] < 4) weaknesses.push("Round 2（词组搭配）：'认识apply但不知道apply for'——搭配盲区。");
+  if (roundCorrect[3] < 4) weaknesses.push("Round 3（同义替换）：PET阅读核心逻辑还没建立。");
+  if (roundCorrect[4] < 4) weaknesses.push("Round 4（语境阅读）：短文本的main message抓不准。");
+  if (weaknesses.length === 0) weaknesses.push("无明显薄弱项，各轮表现均衡。继续保持！");
+
+  // 渲染结果
+  document.getElementById('page-quiz').classList.add('hidden');
+  document.getElementById('page-result').classList.remove('hidden');
+
+  const pct = Math.round((score / 20) * 100);
+  document.getElementById('score-circle').style.setProperty('--pct', pct);
+  document.getElementById('score-num').textContent = score;
+
+  const badge = document.getElementById('level-badge');
+  badge.textContent = level; badge.className = `level-badge ${levelClass}`;
+  document.getElementById('level-title').textContent = title;
+  document.getElementById('level-desc').textContent = desc;
+
+  // 各轮统计
+  const roundLabels = ["", "Round 1 词义速辨", "Round 2 词组搭配", "Round 3 同义替换", "Round 4 语境阅读"];
+  let statsHtml = '';
+  for (let r = 1; r <= 4; r++) {
+    const c = roundCorrect[r];
+    const barClass = c >= 4 ? 'good' : c >= 3 ? 'mid' : 'bad';
+    statsHtml += `
+      <div class="round-stat">
+        <span class="round-label">${roundLabels[r]}</span>
+        <div class="round-bar"><div class="round-fill ${barClass}" style="width:${(c/5)*100}%"></div></div>
+        <span class="round-count">${c}/5</span>
+      </div>`;
+  }
+  document.getElementById('round-stats').innerHTML = statsHtml;
+
+  // 薄弱列表
+  document.getElementById('weakness-list').innerHTML = weaknesses.map(w => `<li>${w}</li>`).join('');
+
+  // 逐题解析
+  renderDetail(score, roundCorrect);
+
+  // 保存到localStorage
+  const record = { date: new Date().toISOString(), score, roundCorrect, answers };
+  localStorage.setItem('pet100_challenge_record', JSON.stringify(record));
+}
+
+// ================= 逐题解析 =================
+function renderDetail(score, roundCorrect) {
+  let html = '';
+  questions.forEach((q, i) => {
+    const userAns = answers[i];
+    const isCorrect = userAns !== null && userAns === q.correct;
+    const userLetter = userAns !== null ? String.fromCharCode(65 + userAns) : '未答';
+    const correctLetter = String.fromCharCode(65 + q.correct);
+
+    html += `<div class="detail-item ${isCorrect ? 'correct' : 'wrong'}">`;
+    html += `<div class="detail-header">`;
+    html += `<strong>第${i+1}题 · ${q.roundName}</strong>`;
+    html += `<span class="detail-tag ${isCorrect ? 'tag-correct' : 'tag-wrong'}">${isCorrect ? '✓ 正确' : '✗ 错误'}</span>`;
+    html += `</div>`;
+    html += `<div class="detail-answer">你的答案：<strong>${userLetter}</strong> &nbsp;|&nbsp; 正确答案：<strong style="color:var(--success)">${correctLetter}</strong></div>`;
+    if (!isCorrect && userAns !== null) {
+      html += `<div style="font-size:13px;color:var(--error);margin-top:4px">你选了：${q.options[userAns]}</div>`;
+    }
+    html += `<div class="detail-analysis">💡 ${q.analysis}</div>`;
+    html += `</div>`;
+  });
+  document.getElementById('detail-panel').innerHTML = html;
+}
+
+function toggleDetail() {
+  const panel = document.getElementById('detail-panel');
+  const toggle = document.getElementById('detail-toggle');
+  panel.classList.toggle('open');
+  toggle.classList.toggle('open');
+}
+</script>
+</body>
+</html>
